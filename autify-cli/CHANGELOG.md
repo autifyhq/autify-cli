@@ -1,5 +1,13 @@
 # @autifyhq/autify-cli
 
+## 0.73.8
+
+### Patch Changes
+
+- [#757](https://github.com/autifyhq/autify-cli/pull/757) [`79d2566`](https://github.com/autifyhq/autify-cli/commit/79d2566a04bad5082e29d0248124ef40de7a24fe) - Install Autify Connect Client v1.1.60 by default (was v1.1.34)
+
+- [#744](https://github.com/autifyhq/autify-cli/pull/744) [`61589d7`](https://github.com/autifyhq/autify-cli/commit/61589d7950456b9dd3497d41105b594792e2a29b) - fix(deps): update all non major npm update
+
 ## 0.73.7
 
 ### Patch Changes
