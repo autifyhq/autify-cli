@@ -1,5 +1,15 @@
 # @autifyhq/autify-cli
 
+## 0.73.7
+
+### Patch Changes
+
+- [#748](https://github.com/autifyhq/autify-cli/pull/748) [`4d26761`](https://github.com/autifyhq/autify-cli/commit/4d26761f3acb98ad0c71b0a98daf36c178972a3a) - Lock file maintenance
+
+- [#754](https://github.com/autifyhq/autify-cli/pull/754) [`768390a`](https://github.com/autifyhq/autify-cli/commit/768390a3f9e8d7ba33a873c261d1c77b65ff3328) - Lock file maintenance
+
+- [#755](https://github.com/autifyhq/autify-cli/pull/755) [`014c9fc`](https://github.com/autifyhq/autify-cli/commit/014c9fc3960c07fcac753cc9b33c3ca9d6f0c489) - chore(deps): update node.js to 22
+
 ## 0.73.6
 
 ### Patch Changes
