@@ -58,7 +58,6 @@ export default class MobileTestRun extends Command {
 
   public async run(): Promise<void> {
     const { args, flags } = await this.parse(MobileTestRun);
-    let buildId = flags["build-id"];
     const buildPath = flags["build-path"];
     const deviceIds = flags["device-ids"]
       ? flags["device-ids"].split(",").map((s) => s.trim())
@@ -66,12 +65,18 @@ export default class MobileTestRun extends Command {
     const { configDir, userAgent } = this.config;
     const client = getMobileClient(configDir, userAgent);
     const { workspaceId, testPlanId } = parseTestPlanUrl(args["test-plan-url"]);
-    if (buildPath) {
-      const uploadArgs = ["--workspace-id", workspaceId, buildPath];
+    const uploadBuild = async (path: string) => {
+      const uploadArgs = ["--workspace-id", workspaceId, path];
       const uploadCommand = new MobileBuildUpload(uploadArgs, this.config);
       const res = await uploadCommand.run();
-      buildId = res.buildId;
-    }
+      return res.buildId;
+    };
+
+    const buildId = buildPath
+      ? await uploadBuild(buildPath)
+      : flags["build-id"];
+    if (!buildId)
+      throw new Errors.CLIError("Specify either --build-id or --build-path.");
 
     const runTestPlanOnce = async () => {
       const res = await client.runTestPlan(testPlanId, {
