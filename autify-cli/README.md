@@ -121,7 +121,7 @@ USAGE
   $ autify connect client install [VERSION]
 
 ARGUMENTS
-  [VERSION]  [default: v1.1.34] Specify the target version of Autify Connect Client.
+  [VERSION]  [default: v1.1.60] Specify the target version of Autify Connect Client.
 
 DESCRIPTION
   Install Autify Connect Client
