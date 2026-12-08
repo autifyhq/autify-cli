@@ -148,6 +148,7 @@ export const runTest = async (
         "Test plan operation failed and temporary URL replacement cleanup was incomplete."
       );
     }
+
     if (cleanupErrors.length === 1) throw cleanupErrors[0];
     if (cleanupErrors.length > 1) {
       throw new AggregateError(
@@ -155,6 +156,7 @@ export const runTest = async (
         "Failed to remove temporary URL replacements after running the test plan."
       );
     }
+
     return {
       resultId: outcome.resultId,
       capability: "configured by test plan",
