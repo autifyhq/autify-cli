@@ -1,5 +1,11 @@
 # @autifyhq/autify-cli
 
+## 0.73.9
+
+### Patch Changes
+
+- [#756](https://github.com/autifyhq/autify-cli/pull/756) [`107939b`](https://github.com/autifyhq/autify-cli/commit/107939b962952006c571d67fe427f1bbed381147) - chore(deps): lock file maintenance
+
 ## 0.73.8
 
 ### Patch Changes
