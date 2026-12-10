@@ -108,25 +108,57 @@ export const runTest = async (
         `Running TestPlan doesn't support --name: ${name}`
       );
     const urlReplacementIds = [];
-    for await (const urlReplacement of urlReplacements ?? []) {
-      const res = await client.createUrlReplacement(testPlanId, urlReplacement);
-      urlReplacementIds.push(res.data.id);
+    let outcome: { resultId: number } | { error: unknown };
+    try {
+      for await (const urlReplacement of urlReplacements ?? []) {
+        const res = await client.createUrlReplacement(
+          testPlanId,
+          urlReplacement
+        );
+        urlReplacementIds.push(res.data.id);
+      }
+
+      const res = await client.executeSchedule(testPlanId, {
+        ...(autifyConnectAccessPoint && {
+          // eslint-disable-next-line camelcase
+          autify_connect: {
+            name: autifyConnectAccessPoint,
+          },
+        }),
+      });
+      outcome = { resultId: res.data.data.id };
+    } catch (error) {
+      outcome = { error };
     }
 
-    const res = await client.executeSchedule(testPlanId, {
-      ...(autifyConnectAccessPoint && {
-        // eslint-disable-next-line camelcase
-        autify_connect: {
-          name: autifyConnectAccessPoint,
-        },
-      }),
-    });
+    // Remove only rules created by this command, even if setup or execution failed.
+    const cleanupErrors: unknown[] = [];
     for await (const urlReplacementId of urlReplacementIds) {
-      await client.deleteUrlReplacement(testPlanId, urlReplacementId);
+      try {
+        await client.deleteUrlReplacement(testPlanId, urlReplacementId);
+      } catch (error) {
+        cleanupErrors.push(error);
+      }
+    }
+
+    if ("error" in outcome) {
+      if (cleanupErrors.length === 0) throw outcome.error;
+      throw new AggregateError(
+        [outcome.error, ...cleanupErrors],
+        "Test plan operation failed and temporary URL replacement cleanup was incomplete."
+      );
+    }
+
+    if (cleanupErrors.length === 1) throw cleanupErrors[0];
+    if (cleanupErrors.length > 1) {
+      throw new AggregateError(
+        cleanupErrors,
+        "Failed to remove temporary URL replacements after running the test plan."
+      );
     }
 
     return {
-      resultId: res.data.data.id,
+      resultId: outcome.resultId,
       capability: "configured by test plan",
     };
   }
