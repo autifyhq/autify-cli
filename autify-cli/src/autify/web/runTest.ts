@@ -107,26 +107,50 @@ export const runTest = async (
       throw new Errors.CLIError(
         `Running TestPlan doesn't support --name: ${name}`
       );
-    const urlReplacementIds = [];
-    for await (const urlReplacement of urlReplacements ?? []) {
-      const res = await client.createUrlReplacement(testPlanId, urlReplacement);
-      urlReplacementIds.push(res.data.id);
+    const urlReplacementIds: number[] = [];
+    const removeTemporaryReplacements = async () => {
+      const errors: unknown[] = [];
+      for (const id of urlReplacementIds) {
+        try {
+          // Keep deletions sequential, as on the successful path before.
+          // eslint-disable-next-line no-await-in-loop
+          await client.deleteUrlReplacement(testPlanId, id);
+        } catch (error) {
+          errors.push(error);
+        }
+      }
+
+      return errors;
+    };
+
+    let result: Awaited<ReturnType<WebClient["executeSchedule"]>>;
+    try {
+      for await (const urlReplacement of urlReplacements ?? []) {
+        const res = await client.createUrlReplacement(
+          testPlanId,
+          urlReplacement
+        );
+        urlReplacementIds.push(res.data.id);
+      }
+
+      result = await client.executeSchedule(testPlanId, {
+        ...(autifyConnectAccessPoint && {
+          // eslint-disable-next-line camelcase
+          autify_connect: {
+            name: autifyConnectAccessPoint,
+          },
+        }),
+      });
+    } catch (error) {
+      await removeTemporaryReplacements();
+      throw error;
     }
 
-    const res = await client.executeSchedule(testPlanId, {
-      ...(autifyConnectAccessPoint && {
-        // eslint-disable-next-line camelcase
-        autify_connect: {
-          name: autifyConnectAccessPoint,
-        },
-      }),
-    });
-    for await (const urlReplacementId of urlReplacementIds) {
-      await client.deleteUrlReplacement(testPlanId, urlReplacementId);
-    }
+    const cleanupErrors = await removeTemporaryReplacements();
+    if (cleanupErrors.length > 0) throw cleanupErrors[0];
 
     return {
-      resultId: res.data.data.id,
+      resultId: result.data.data.id,
       capability: "configured by test plan",
     };
   }
